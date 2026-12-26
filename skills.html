@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skills | Rasintha</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .footer-admin-link {
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.45;
+      font-size: 0.75rem;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 2px 6px;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+    .footer-admin-link:hover {
+      opacity: 0.9;
+      text-decoration: underline;
+    }
+    .glass-login-card {
+      background: rgba(255, 255, 255, 0.22) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.5) !important;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
+    .glass-login-card input {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 10px;
+    }
+    .glass-login-card input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(15, 23, 42, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html#home" class="logo">I'm Rasintha<span>.</span></a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#skills" class="active">Skills</a>
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#contact">Contact Me</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle Menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="skills" class="section">
+      <div class="container">
+        <div class="page-header">
+          <h1>My <span>Skills</span></h1>
+          <p>Tools, languages, and workflows I use across coursework and builds.</p>
+          <div class="header-action" id="adminSkillBar" style="display: none;">
+            <button type="button" id="toggleSkillFormBtn" class="btn btn-primary">+ Add Skill Category</button>
+          </div>
+        </div>
+
+        <!-- Admin Login Panel (Glassmorphism) -->
+        <div class="container form-section" id="loginSection" style="display: none;">
+          <div class="card upload-box glass-login-card" style="max-width: 440px;">
+            <div class="upload-header">
+              <div>
+                <h3>Admin Login</h3>
+                <p class="upload-sub">Sign in to add or remove skills.</p>
+              </div>
+              <button type="button" class="close-panel-btn" id="closeLoginBtn" aria-label="Close">✕</button>
+            </div>
+            <form id="loginForm" class="project-form">
+              <div class="form-group">
+                <label for="adminEmail">Email</label>
+                <input type="email" id="adminEmail" required />
+              </div>
+              <div class="form-group">
+                <label for="adminPassword">Password</label>
+                <input type="password" id="adminPassword" required />
+              </div>
+              <p id="loginError" style="color: #dc2626; font-size: 0.85rem; display: none;"></p>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Sign In</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Add Skill Category Form (Admin Only) -->
+        <div class="container form-section" id="addSkillSection" style="display: none;">
+          <div class="card upload-box">
+            <div class="upload-header">
+              <div>
+                <h3>Add a Skill Category</h3>
+                <p class="upload-sub">Add a new skill group and list your tools or technologies below.</p>
+              </div>
+              <button type="button" class="close-panel-btn" id="closeSkillTopBtn" aria-label="Close Form">✕</button>
+            </div>
+            <form id="skillForm" class="project-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="sCategory">Category Title *</label>
+                  <input type="text" id="sCategory" placeholder="Category name" required />
+                </div>
+                <div class="form-group">
+                  <label for="sTags">Skills / Tools *</label>
+                  <input type="text" id="sTags" placeholder="Separate skills with commas" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="sDesc">Short Description *</label>
+                <textarea id="sDesc" rows="2" placeholder="Briefly describe how you use these skills..." required></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="saveSkillBtn" class="btn btn-primary">Save Skill Card</button>
+                <button type="button" id="cancelSkillFormBtn" class="btn btn-outline">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="skills-grid" id="skillsContainer">
+          <p style="text-align: center; grid-column: 1 / -1; color: var(--text-muted);">Loading skills...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> Rasintha. All rights reserved.</p>
+    <div style="margin-top: 4px;">
+      <button type="button" id="openLoginBtn" class="footer-admin-link">Admin</button>
+      <button type="button" id="logoutBtn" class="footer-admin-link" style="display: none;">Logout</button>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const skillsContainer = document.getElementById('skillsContainer');
+    const adminSkillBar = document.getElementById('adminSkillBar');
+    const toggleSkillFormBtn = document.getElementById('toggleSkillFormBtn');
+    const cancelSkillFormBtn = document.getElementById('cancelSkillFormBtn');
+    const closeSkillTopBtn = document.getElementById('closeSkillTopBtn');
+    const addSkillSection = document.getElementById('addSkillSection');
+    const skillForm = document.getElementById('skillForm');
+    const saveSkillBtn = document.getElementById('saveSkillBtn');
+
+    const openLoginBtn = document.getElementById('openLoginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginSection = document.getElementById('loginSection');
+    const closeLoginBtn = document.getElementById('closeLoginBtn');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+
+    let isAdmin = false;
+    let latestSkills = [];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function closeSkillForm() {
+      addSkillSection.style.display = 'none';
+      skillForm.reset();
+    }
+
+    toggleSkillFormBtn.addEventListener('click', () => {
+      addSkillSection.style.display = addSkillSection.style.display === 'none' ? 'block' : 'none';
+    });
+    cancelSkillFormBtn.addEventListener('click', closeSkillForm);
+    closeSkillTopBtn.addEventListener('click', closeSkillForm);
+
+    openLoginBtn.addEventListener('click', () => {
+      loginSection.style.display = 'block';
+      loginSection.scrollIntoView({ behavior: 'smooth' });
+    });
+    closeLoginBtn.addEventListener('click', () => {
+      loginSection.style.display = 'none';
+      loginError.style.display = 'none';
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.style.display = 'none';
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginForm.reset();
+        loginSection.style.display = 'none';
+      } catch (err) {
+        loginError.textContent = 'Login failed. Check your email and password.';
+        loginError.style.display = 'block';
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      isAdmin = Boolean(user);
+      adminSkillBar.style.display = isAdmin ? 'block' : 'none';
+      openLoginBtn.style.display = isAdmin ? 'none' : 'inline-block';
+      logoutBtn.style.display = isAdmin ? 'inline-block' : 'none';
+      if (!isAdmin) closeSkillForm();
+      renderSkills();
+    });
+
+    function renderSkills() {
+      skillsContainer.innerHTML = '';
+
+      if (latestSkills.length === 0) {
+        skillsContainer.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: var(--text-muted);">No skills added yet.</p>';
+        return;
+      }
+
+      latestSkills.forEach((item) => {
+        const safeTags = Array.isArray(item.tags) ? item.tags : [];
+        const tagsHtml = safeTags
+          .map((tag, tagIndex) => {
+            const cleanTag = String(tag).trim();
+            if (!cleanTag) return '';
+            const removeBtn = isAdmin
+              ? `<button type="button" class="tag-remove-btn" data-doc-id="${escapeHtml(item.id)}" data-tag-index="${tagIndex}" title="Remove skill">×</button>`
+              : '';
+            return `<span class="skill-tag-item">${escapeHtml(cleanTag)}${removeBtn}</span>`;
+          })
+          .join('');
+
+        const deleteCatBtn = isAdmin
+          ? `<button type="button" class="delete-btn" data-delete-cat-id="${escapeHtml(item.id)}" title="Remove Category">✕</button>`
+          : '';
+
+        const quickAddHtml = isAdmin
+          ? `<div class="quick-tag-row">
+               <input type="text" id="quickTagInput-${escapeHtml(item.id)}" placeholder="Add a skill..." class="quick-tag-input" />
+               <button type="button" class="quick-tag-btn" data-add-tag-id="${escapeHtml(item.id)}">+ Add</button>
+             </div>`
+          : '';
+
+        const card = document.createElement('div');
+        card.className = 'card skill-card';
+        card.innerHTML = `
+          <div>
+            <div class="skill-card-top">
+              <h3>${escapeHtml(item.category)}</h3>
+              ${deleteCatBtn}
+            </div>
+            <p>${escapeHtml(item.desc)}</p>
+            <div class="tags">${tagsHtml}</div>
+          </div>
+          ${quickAddHtml}
+        `;
+        skillsContainer.appendChild(card);
+      });
+    }
+
+    const q = query(collection(db, 'skills'), orderBy('createdAt', 'asc'));
+    onSnapshot(q, (snapshot) => {
+      latestSkills = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderSkills();
+    }, (err) => {
+      console.error(err);
+      skillsContainer.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #dc2626;">Unable to load skills. Check Firebase config & rules.</p>';
+    });
+
+    skillsContainer.addEventListener('click', async (e) => {
+      if (!isAdmin) return;
+      const target = e.target;
+
+      if (target.matches('[data-add-tag-id]')) {
+        const docId = target.getAttribute('data-add-tag-id');
+        const input = document.getElementById('quickTagInput-' + docId);
+        if (!input) return;
+        const val = input.value.trim();
+        if (!val) return;
+        const skillObj = latestSkills.find((s) => s.id === docId);
+        if (!skillObj) return;
+        const updatedTags = [...(skillObj.tags || []), val];
+        await updateDoc(doc(db, 'skills', docId), { tags: updatedTags });
+        return;
+      }
+
+      if (target.matches('[data-tag-index]')) {
+        const docId = target.getAttribute('data-doc-id');
+        const tagIndex = Number(target.getAttribute('data-tag-index'));
+        const skillObj = latestSkills.find((s) => s.id === docId);
+        if (!skillObj) return;
+        const updatedTags = [...(skillObj.tags || [])];
+        updatedTags.splice(tagIndex, 1);
+        await updateDoc(doc(db, 'skills', docId), { tags: updatedTags });
+        return;
+      }
+
+      if (target.matches('[data-delete-cat-id]')) {
+        const docId = target.getAttribute('data-delete-cat-id');
+        if (confirm('Remove this entire skill category permanently?')) {
+          await deleteDoc(doc(db, 'skills', docId));
+        }
+      }
+    });
+
+    skillForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      saveSkillBtn.disabled = true;
+      saveSkillBtn.textContent = 'Saving...';
+
+      try {
+        const category = document.getElementById('sCategory').value.trim();
+        const desc = document.getElementById('sDesc').value.trim();
+        const tagsRaw = document.getElementById('sTags').value.trim();
+        const tags = tagsRaw ? tagsRaw.split(',').map((t) => t.trim()).filter(Boolean) : [];
+
+        await addDoc(collection(db, 'skills'), {
+          category,
+          desc,
+          tags,
+          createdAt: serverTimestamp()
+        });
+
+        closeSkillForm();
+      } catch (err) {
+        alert('Error saving skill: ' + err.message);
+      } finally {
+        saveSkillBtn.disabled = false;
+        saveSkillBtn.textContent = 'Save Skill Card';
+      }
+    });
+  </script>
+</body>
+</html>
